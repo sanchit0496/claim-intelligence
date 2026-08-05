@@ -18,23 +18,43 @@ const RESPONSE_SCHEMA: Schema = {
   properties: {
     isJustified: {
       type: SchemaType.BOOLEAN,
-      description:
-        "True only if the evidence directly supports the specific claim made.",
+      description: "True only if the evidence directly supports the specific claim made.",
     },
     confidenceScore: {
       type: SchemaType.NUMBER,
-      description:
-        "A score from 0 to 1 reflecting how strongly the evidence supports the claim.",
+      description: "A score from 0 to 1 reflecting how strongly the evidence supports the claim.",
     },
     reasoning: {
       type: SchemaType.STRING,
       description: "2-4 plain factual sentences.",
+    },
+    // --- NEW ADVANCED AI FIELDS ---
+    evidenceQuality: {
+      type: SchemaType.STRING,
+      description: "Must be STRONG, MODERATE, or WEAK",
+    },
+    riskLevel: {
+      type: SchemaType.STRING,
+      description: "Regulatory risk if published: LOW, MEDIUM, or CRITICAL",
+    },
+    missingInformation: {
+      type: SchemaType.ARRAY,
+      items: { type: SchemaType.STRING },
+      description: "List of specific missing details (e.g., sample size). Empty array if none.",
+    },
+    suggestedRevision: {
+      type: SchemaType.STRING,
+      nullable: true,
+      description: "If isJustified is false, provide a legally safe alternative claim.",
     },
   },
   required: [
     "isJustified",
     "confidenceScore",
     "reasoning",
+    "evidenceQuality",
+    "riskLevel",
+    "missingInformation",
   ],
 };
 
@@ -51,10 +71,12 @@ Rules you must follow:
 - If the claim states a specific number (e.g. "reduces wrinkles by 20%") and the evidence
   does not contain a matching or stronger result, isJustified must be false.
 - confidenceScore reflects the strength of the evidence, not your certainty about the wording.
-- reasoning must be plain, factual, and free of marketing language.`;
+- reasoning must be plain, factual, and free of marketing language.
+- Assess if the evidence supports the claim. If rejected, provide a legally safe suggestedRevision based ONLY on the provided evidence.
+- Calculate riskLevel based on potential for regulatory action.`;
 
-/** Free-tier Gemini model. Swap to "gemini-2.0-pro" later if quality needs it. */
-const MODEL_NAME = "gemini-2.5-flash"; 
+const MODEL_NAME = "gemini-2.5-flash";  
+
 /**
  * Shape returned by the LLM once parsed out of the structured JSON response.
  */
@@ -62,6 +84,10 @@ export interface AssessmentResult {
   isJustified: boolean;
   confidenceScore: number;
   reasoning: string;
+  evidenceQuality: string;
+  riskLevel: string;
+  missingInformation: string[];
+  suggestedRevision: string | null;
 }
 
 /**
@@ -94,7 +120,7 @@ export function buildAssessmentPrompt(claim: string, evidence: string): string {
 export async function assessClaimWithAI(
   claim: string,
   evidence: string,
-): Promise<AssessmentResult> {
+): Promise<AssessmentResult> { // Added the proper <AssessmentResult> generic here so it doesn't crash!
   const model = genAI.getGenerativeModel({
     model: MODEL_NAME,
     systemInstruction: SYSTEM_PROMPT,
@@ -140,7 +166,11 @@ export async function saveClaimWithAssessment(
         create: {
           isJustified: result.isJustified,
           confidenceScore: result.confidenceScore,
-          reasoning: result.reasoning,
+          reasoning: result.reasoning, 
+          evidenceQuality: result.evidenceQuality,
+          f: result.riskLevel,
+          missingInformation: result.missingInformation,
+          suggestedRevision: result.suggestedRevision,
         },
       },
     },
