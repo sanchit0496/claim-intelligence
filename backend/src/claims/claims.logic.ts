@@ -44,8 +44,7 @@ Rules you must follow:
 - reasoning must be plain, factual, and free of marketing language.`;
 
 /** Free-tier Gemini model. Swap to "gemini-2.0-pro" later if quality needs it. */
-const MODEL_NAME = 'gemini-2.0-flash';
-
+const MODEL_NAME = "gemini-2.5-flash"; 
 /**
  * Shape returned by the LLM once parsed out of the structured JSON response.
  */
@@ -91,7 +90,7 @@ export async function assessClaimWithAI(
     systemInstruction: SYSTEM_PROMPT,
     generationConfig: {
       responseMimeType: 'application/json',
-      responseSchema: RESPONSE_SCHEMA,
+      responseSchema: RESPONSE_SCHEMA as any,
     },
   });
 
