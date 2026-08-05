@@ -1,4 +1,4 @@
-import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Get, Post, ValidationPipe } from '@nestjs/common';
 import { ClaimsService } from './claims.service';
 import { AssessClaimDto } from './dto/assess-claim.dto';
 
@@ -18,5 +18,15 @@ export class ClaimsController {
   @Post('assess')
   async assess(@Body(new ValidationPipe()) dto: AssessClaimDto) {
     return this.claimsService.assessClaim(dto.claim, dto.evidence);
+  }
+
+    /**
+   * GET /api/claims/
+   * Body: {}
+   * Returns: the list of all saved claim record with its nested Assessment.
+   */
+  @Get()
+  async getAllClaims() {
+    return this.claimsService.getAllClaims();
   }
 }

@@ -29,4 +29,20 @@ export class ClaimsService {
       );
     }
   }
+
+    /**
+   * Return data of all claims from backend.
+   *
+   * @returns Return data of all claims from backend.
+   */
+  async getAllClaims() {
+    try {
+      return await this.prisma.claim.findMany({
+        include: { assessment: true },
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      throw new InternalServerErrorException('Failed to fetch claims');
+    }
+  }
 }
