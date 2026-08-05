@@ -7,28 +7,33 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// A claim submitted by a scientist, e.g. "Reduces wrinkles by 20%"
 model Claim {
-  id         String      @id @default(cuid())
-  claimText  String
-  evidence   String      // raw clinical study text pasted by the scientist
-  createdAt  DateTime    @default(now())
-
+  id        String   @id @default(cuid())
+  claimText String
+  evidence  String
+  createdAt DateTime @default(now())
+  
   assessment Assessment?
 
   @@map("claims")
 }
 
-// The LLM's verdict on a single claim. One-to-one with Claim.
 model Assessment {
   id              String   @id @default(cuid())
   isJustified     Boolean
-  confidenceScore Float    // 0.0 - 1.0
+  confidenceScore Float
   reasoning       String
+  
+  // --- NEW AI INSIGHT FIELDS ---
+  evidenceQuality    String    // "STRONG", "MODERATE", "WEAK"
+  riskLevel          String    // "LOW", "MEDIUM", "CRITICAL"
+  missingInformation String[]  // Array of strings (supported natively in Postgres)
+  suggestedRevision  String?   // Nullable, only provided if claim is rejected
+
   createdAt       DateTime @default(now())
 
-  claim           Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
-  claimId         String   @unique
+  claim   Claim  @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  claimId String @unique
 
   @@map("assessments")
 }
