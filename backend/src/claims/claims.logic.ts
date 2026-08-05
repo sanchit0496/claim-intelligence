@@ -1,4 +1,8 @@
-import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
+import {
+  GoogleGenerativeAI,
+  Schema,
+  SchemaType,
+} from "@google/generative-ai";
 import { PrismaClient } from '@prisma/client';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
@@ -9,23 +13,29 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
  * This guarantees the model's response matches this shape exactly,
  * so we never have to defensively parse loose JSON.
  */
-const RESPONSE_SCHEMA = {
+const RESPONSE_SCHEMA: Schema = {
   type: SchemaType.OBJECT,
   properties: {
     isJustified: {
       type: SchemaType.BOOLEAN,
-      description: 'True only if the evidence directly supports the specific claim made.',
+      description:
+        "True only if the evidence directly supports the specific claim made.",
     },
     confidenceScore: {
       type: SchemaType.NUMBER,
-      description: 'A score from 0 to 1 reflecting how strongly the evidence supports the claim.',
+      description:
+        "A score from 0 to 1 reflecting how strongly the evidence supports the claim.",
     },
     reasoning: {
       type: SchemaType.STRING,
-      description: '2-4 plain, factual sentences explaining the verdict.',
+      description: "2-4 plain factual sentences.",
     },
   },
-  required: ['isJustified', 'confidenceScore', 'reasoning'],
+  required: [
+    "isJustified",
+    "confidenceScore",
+    "reasoning",
+  ],
 };
 
 /**
@@ -90,7 +100,7 @@ export async function assessClaimWithAI(
     systemInstruction: SYSTEM_PROMPT,
     generationConfig: {
       responseMimeType: 'application/json',
-      responseSchema: RESPONSE_SCHEMA as any,
+      responseSchema: RESPONSE_SCHEMA,
     },
   });
 
