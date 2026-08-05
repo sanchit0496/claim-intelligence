@@ -14,6 +14,12 @@ This application automates the first-pass scientific assessment by leveraging **
 
 Every assessment is persisted in PostgreSQL, enabling historical reporting and analytics through an administrative dashboard.
 
+## Admin Dashboard
+<img width="1466" height="763" alt="image" src="https://github.com/user-attachments/assets/80ad4a3d-db10-4eb2-ba8a-a4d27735d500" />
+
+## Homepage
+<img width="1466" height="763" alt="image" src="https://github.com/user-attachments/assets/d3f6feaa-c1d0-43f8-a8ee-4d8c5b37f132" />
+
 ---
 
 # Key Features
